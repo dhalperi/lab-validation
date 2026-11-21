@@ -1,0 +1,33 @@
+# Two FRR routers in eBGP.
+#
+#   r1 (AS 65001) eth1 10.0.0.0/31 ---- 10.0.0.1/31 eth1 r2 (AS 65002)
+#
+#   r1 lo 10.255.0.1/32   r2 lo 10.255.0.2/32
+#
+# r1 redistributes eleven static prefixes, tagging each with a community or
+# an AS-path prepend. r2 filters them inbound with a standard community-list,
+# an expanded community-list and an as-path access-list whose entries carry
+# sequence numbers (batfish/batfish#10472).
+#
+# Links use the Linux default MTU of 1500 rather than containerlab's 9500.
+
+name: frr-bgp-list-seq
+
+topology:
+  kinds:
+    frr:
+      image: quay.io/frrouting/frr:containerlab-10.7.1
+      daemons:
+        - bgpd
+
+  nodes:
+    r1:
+      kind: frr
+      startup-config: configs/r1.conf
+    r2:
+      kind: frr
+      startup-config: configs/r2.conf
+
+  links:
+    - endpoints: ["r1:eth1", "r2:eth1"]
+      mtu: 1500
